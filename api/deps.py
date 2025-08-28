@@ -66,7 +66,7 @@ async def get_current_user(authorization: Optional[str] = Header(default=None), 
 def require_admin(user = get_current_user):
     if user["role"] != "admin":
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin only"
         )
     
