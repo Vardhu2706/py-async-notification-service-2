@@ -6,6 +6,13 @@ from datetime import datetime, timezone
 from bson import ObjectId
 from .settings import settings
 
+from contextlib import asynccontextmanager
+from sqlalchemy.ext.asyncio import AsyncSession
+from db.models import SessionLocal
+
+import aio_pika
+from api.settings import settings
+
 _mongo_client: AsyncIOMotorClient | None = None
 
 async def get_mongo():
@@ -64,3 +71,25 @@ def require_admin(user = get_current_user):
         )
     
     return user
+
+@asynccontextmanager
+async def get_pg_session():
+    session: AsyncSession = SessionLocal()
+    try:
+        yield session
+        await session.commit()
+    except:
+        await session.rollback()
+        raise
+    finally:
+        await session.close()
+        
+async def publish_message(queue_name: str, payload: dict):
+    connection = await aio_pika.connect_robust(settings.RABBIT_URL)
+    try:
+        channel = await connection.channel()
+        q = await channel.declare_queue(queue_name, duarble=True)
+        msg = aio_pika.Message(body=str(payload).encode("utf-8"))
+        await channel.default_exchange.publish(msg, routing_key=q.name)
+    finally:
+        await connection.close()
