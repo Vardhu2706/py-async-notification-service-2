@@ -4,13 +4,13 @@ from uuid import UUID
 
 Channel = Literal["email", "sms", "push"]
 
-class CreateNotifications(BaseModel):
+class CreateNotification(BaseModel):
     channel: Channel
     to: EmailStr | str
     subject: Optional[str] = None
     body: Optional[str] = None
-    
-class Notifications(BaseModel):
+
+class NotificationOut(BaseModel):
     id: UUID
     user_id: str
     channel: str
@@ -19,4 +19,5 @@ class Notifications(BaseModel):
     body: Optional[str]
     status: str
     attempts: int
-    last_error: Optional[str]
+    last_error: Optional[str] = None
+    created_by: Optional[EmailStr] = None

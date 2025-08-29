@@ -1,7 +1,9 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 
 class Settings(BaseSettings):
+    
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
     
     # MongoDB
     MONGO_URI: str = Field(..., alias="MONGO_URI")
@@ -14,9 +16,13 @@ class Settings(BaseSettings):
     
     # Postgres
     PG_DSN: str = Field(..., alias="PG_DSN")
+    RABBIT_URL: str = Field(..., alias="RABBIT_URL") 
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
+    # Optional SMTP
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int | None = None
+    SMTP_USER: str | None = None
+    SMTP_PASS: str | None = None
+    DEFAULT_FROM: str | None = None
     
 settings = Settings()
